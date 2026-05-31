@@ -1,0 +1,99 @@
+╔══════════════════════════════════════════════════════════════╗
+║           MG POS — LICENSE CONTROL GUIDE                    ║
+║           Owner: MG-Mobiles                                  ║
+╚══════════════════════════════════════════════════════════════╝
+
+You control the app remotely by editing a small JSON file online.
+No code changes needed. Takes effect within 30 minutes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 1 — CREATE YOUR LICENSE FILE  (one time only, 2 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Open: https://gist.github.com  (free, no server needed)
+2. Sign in with a GitHub account
+3. Click "+" → New gist
+4. Filename:  license.json
+5. Paste this content exactly:
+
+{
+  "valid": true,
+  "expiry": "2026-12-31",
+  "message": ""
+}
+
+6. Click "Create secret gist"
+7. On the page that opens, click the "Raw" button
+8. Copy the full URL from the browser address bar
+   It will look like:
+   https://gist.githubusercontent.com/YOUR-USERNAME/ABC123/raw/license.json
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 2 — PASTE YOUR URL INTO THE APP  (one time only)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Open  js/storage.js  and find this line near the bottom:
+
+  const LICENSE_URL = 'https://gist.githubusercontent.com/OWNER/GIST_ID/raw/license.json';
+
+Replace it with the Raw URL you copied in Step 1.
+Save the file. That's the only code change ever needed.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+STEP 3 — CONTROL THE APP (edit the Gist any time)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Go to gist.github.com → find your license.json → click "Edit"
+Change the values → click "Update secret gist"
+The app picks up the change within 30 minutes automatically.
+
+┌─────────────────────────────────────────────────────────────┐
+│ TO RENEW for 1 year:                                        │
+│   "expiry": "2027-12-31"                                    │
+│                                                             │
+│ TO RENEW for 6 months:                                      │
+│   "expiry": "2026-06-30"                                    │
+│                                                             │
+│ TO RENEW for specific days (e.g. 30 days from today):       │
+│   calculate the date and set "expiry": "YYYY-MM-DD"         │
+│                                                             │
+│ TO SUSPEND IMMEDIATELY:                                     │
+│   "valid": false                                            │
+│   "message": "Contact MG-Mobiles to renew your licence."   │
+│                                                             │
+│ TO RESUME after suspension:                                 │
+│   "valid": true   (and set a future expiry date)            │
+└─────────────────────────────────────────────────────────────┘
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHAT THE USER SEES WHEN LOCKED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+A full-screen lock overlay appears instantly:
+
+  🔒  ⛔ Licence Expired
+       Expired: 2026-12-31
+       Please contact MG-Mobiles to renew.
+       ─────────────────────────────────
+       MG POS · Created by MG-Mobiles
+
+The user CANNOT click anything or use the app until you update
+the file. They must contact you to get it unlocked.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TECHNICAL DETAILS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Check schedule:   Every page load + every 30 minutes
+Offline grace:    24 hours (uses last cached result)
+After grace:      App locks until internet returns
+Expiry warning:   Toast shown when ≤ 7 days remain
+
+license.json fields:
+  "valid"   : true = active, false = suspended immediately
+  "expiry"  : ISO date YYYY-MM-DD, locks at end of that day
+  "message" : optional text shown on the lock screen
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MG-Mobiles — MG POS  ©  All rights reserved
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

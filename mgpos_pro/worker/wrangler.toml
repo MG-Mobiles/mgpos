@@ -1,0 +1,7 @@
+name = "mgpos-license"
+main = "index.js"
+compatibility_date = "2024-01-01"
+
+# Your Cloudflare account ID — find it at:
+# dash.cloudflare.com → right sidebar under "Account ID"
+# account_id = "YOUR_ACCOUNT_ID_HERE"

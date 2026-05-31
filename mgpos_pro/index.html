@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MG POS — Professional Supermarket Point of Sale by MG-Mobiles" />
+  <meta name="theme-color" content="#1D9E75" />
+  <title>MG POS — Point of Sale</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css" />
+</head>
+<body>
+  <div class="pos-wrap" id="app">
+
+    <!-- ── Header ── -->
+    <header class="header">
+      <h1 class="logo" id="logo-title">
+        <i class="ti ti-shopping-cart"></i> MG POS
+      </h1>
+      <nav class="nav-tabs" role="tablist">
+        <button class="tab active" role="tab" aria-selected="true"  onclick="switchTab('sell')"
+          data-tip="F1"><i class="ti ti-cash-register"></i> Sell</button>
+        <button class="tab" role="tab" aria-selected="false" onclick="switchTab('stock')"
+          data-tip="F2"><i class="ti ti-package"></i> Stock</button>
+        <button class="tab" role="tab" aria-selected="false" onclick="switchTab('history')"
+          data-tip="F3"><i class="ti ti-history"></i> History</button>
+        <button class="tab" role="tab" aria-selected="false" onclick="switchTab('reports')"
+          data-tip="F4"><i class="ti ti-chart-bar"></i> Reports</button>
+      </nav>
+      <div style="display:flex;align-items:center;gap:5px">
+        <button class="btn-sm" style="padding:4px 10px;font-size:12px" onclick="openDebtors()"
+          title="Outstanding debts" data-tip="F6">
+          <i class="ti ti-users"></i> <span id="debts-label">Debts</span>
+          <span id="debt-count-badge" style="display:none;background:var(--color-text-danger);color:#fff;border-radius:10px;padding:0 5px;font-size:10px;margin-left:3px"></span>
+        </button>
+        <button class="btn-sm" style="padding:4px 10px;font-size:12px" onclick="openSettings()" title="Settings" data-tip="F8">
+          <i class="ti ti-settings"></i>
+        </button>
+        <button class="btn-sm" style="padding:4px 10px;font-size:12px" onclick="openChangePassword()" title="Change password">
+          <i class="ti ti-lock"></i>
+        </button>
+        <button class="btn-sm" style="padding:4px 10px;font-size:12px" onclick="openShortcutsHelp()" title="Keyboard shortcuts" data-tip="F9">
+          <i class="ti ti-keyboard"></i>
+        </button>
+        <span id="scanner-indicator" title="Barcode scanner" style="font-size:13px;cursor:default;transition:color .2s;color:var(--color-text-tertiary)">📷</span>
+        <span class="clock" id="clock" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <main class="main" id="main-area">
+
+      <!-- ── Today's summary ribbon (Sell tab) ── -->
+      <div class="today-ribbon" id="today-ribbon">
+        <span>📊 <strong id="rib-txcount">0</strong> sales today</span>
+        <span class="sep">|</span>
+        <span>💰 Revenue <strong id="rib-revenue">$0.00</strong></span>
+        <span class="sep">|</span>
+        <span>📦 <strong id="rib-lowstock">0</strong> low stock</span>
+        <span class="sep">|</span>
+        <span id="rib-debt-wrap" style="display:none">⚠️ Debts <strong id="rib-debt" style="color:var(--color-text-danger)">$0.00</strong><span class="sep">|</span></span>
+        <span style="margin-left:auto;font-size:10px;color:var(--color-text-tertiary)">
+          Press <span class="kbd">F1–F4</span> to switch tabs &nbsp;·&nbsp;
+          <span class="kbd">F5</span> pay &nbsp;·&nbsp;
+          <span class="kbd">F6</span> debts &nbsp;·&nbsp;
+          <span class="kbd">ESC</span> close
+        </span>
+      </div>
+
+      <!-- SELL TAB -->
+      <section id="sec-sell" class="tab-section active">
+        <div class="card">
+          <div class="search-bar">
+            <i class="ti ti-search"></i>
+            <input type="search" id="product-search" placeholder="Search products or scan barcode… (F5 to pay)"
+              oninput="renderProducts()" autocomplete="off" />
+          </div>
+          <div class="filter-bar" id="cat-filters" role="group"></div>
+          <div class="product-grid" id="product-grid" role="list"></div>
+        </div>
+      </section>
+
+      <!-- STOCK TAB -->
+      <section id="sec-stock" class="tab-section">
+        <div class="card">
+          <div class="action-row">
+            <button class="btn-sm btn-primary" onclick="openAddProduct()" data-tip="Add product">
+              <i class="ti ti-plus"></i> <span data-i18n="addProduct">Add product</span>
+            </button>
+            <button class="btn-sm" onclick="openBatchImport()" data-tip="Bulk import by scan">
+              <i class="ti ti-packages"></i> <span data-i18n="batchImport">Batch Import</span>
+            </button>
+            <button class="btn-sm" onclick="exportStock()" data-tip="Download CSV">
+              <i class="ti ti-download"></i> <span data-i18n="exportCSV">Export CSV</span>
+            </button>
+            <button class="btn-sm" onclick="openManageReasons()" data-tip="Stock adjustment reasons">
+              <i class="ti ti-list-check"></i> <span data-i18n="reasons">Reasons</span>
+            </button>
+            <div class="search-bar flex-1">
+              <i class="ti ti-search"></i>
+              <input type="search" id="stock-search" placeholder="Search stock…" oninput="renderStock()" />
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="product">Product</th>
+                  <th data-i18n="category">Category</th>
+                  <th data-i18n="sellPrice">Sell price</th>
+                  <th data-i18n="costPrice">Cost price</th>
+                  <th data-i18n="stock">Stock</th>
+                  <th data-i18n="status">Status</th>
+                  <th data-i18n="actions">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="stock-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- HISTORY TAB -->
+      <section id="sec-history" class="tab-section">
+        <div class="card">
+          <div class="history-subtabs">
+            <button class="htab active" id="htab-sales" onclick="switchHistoryTab('sales')">
+              <i class="ti ti-receipt"></i> <span data-i18n="salesTransactions">Sales transactions</span>
+            </button>
+            <button class="htab" id="htab-stock" onclick="switchHistoryTab('stock')">
+              <i class="ti ti-package"></i> <span data-i18n="stockMovements">Stock movements</span>
+            </button>
+          </div>
+          <div id="history-sales-section"><div id="tx-list"></div></div>
+          <div id="history-stock-section" style="display:none"><div id="stock-log-list"></div></div>
+        </div>
+      </section>
+
+      <!-- REPORTS TAB -->
+      <section id="sec-reports" class="tab-section">
+        <div class="stats-grid" id="report-stats"></div>
+        <div class="card">
+          <h2 class="card-title" data-i18n="monthlyEarnings">Monthly earnings — revenue vs cost vs profit</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th data-i18n="month">Month</th><th data-i18n="revenue">Revenue</th>
+                <th data-i18n="cost">Cost</th><th data-i18n="profit">Profit</th>
+                <th data-i18n="margin">Margin</th>
+              </tr></thead>
+              <tbody id="monthly-profit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" data-i18n="topSelling">Top selling products</h2>
+          <table>
+            <thead><tr>
+              <th data-i18n="product">Product</th><th data-i18n="unitsSold">Units sold</th>
+              <th data-i18n="revenue">Revenue</th><th data-i18n="profit">Profit</th>
+            </tr></thead>
+            <tbody id="top-products"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <h2 class="card-title" data-i18n="lowStockAlerts">Low stock alerts</h2>
+          <table>
+            <thead><tr>
+              <th data-i18n="product">Product</th>
+              <th data-i18n="currentStock">Current stock</th>
+              <th data-i18n="minRecommended">Min. recommended</th>
+            </tr></thead>
+            <tbody id="low-stock"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar" id="order-sidebar">
+      <div class="sidebar-header">
+        <span><i class="ti ti-receipt"></i> <span data-i18n="currentOrder">Current order</span></span>
+        <span id="cart-count" aria-live="polite">0 items</span>
+      </div>
+      <div class="cart-items" id="cart-items" role="list">
+        <div class="cart-empty"><i class="ti ti-shopping-cart"></i>Cart is empty</div>
+      </div>
+      <div class="cart-footer">
+        <div class="subtotal-row"><span data-i18n="subtotal">Subtotal</span><span id="subtotal">$0.00</span></div>
+        <div class="subtotal-row"><span data-i18n="tax">Tax</span><span id="tax">$0.00</span></div>
+        <div class="total-row"><span data-i18n="total">Total</span><span id="total">$0.00</span></div>
+        <button class="pay-btn" id="pay-btn" onclick="openPayment()" disabled>
+          <i class="ti ti-credit-card"></i>
+          <span data-i18n="processPayment">Process payment</span>
+          <span class="kbd" style="background:rgba(255,255,255,.15);color:#fff;margin-left:auto">F5</span>
+        </button>
+        <button class="clear-btn" onclick="clearCart()">
+          <span data-i18n="clearCart">Clear cart</span>
+          <span class="kbd" style="float:right">Del</span>
+        </button>
+      </div>
+    </aside>
+
+  </div><!-- /.pos-wrap -->
+
+  <footer class="copyright-footer">Created by MG-Mobiles</footer>
+  <div id="modal-container" role="dialog" aria-modal="true"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/modals.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/scanner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+╔══════════════════════════════════════════════════════════════╗
+║         MG POS — GITHUB SETUP GUIDE                         ║
+║         Owner: MG-Mobiles                                    ║
+╚══════════════════════════════════════════════════════════════╝
+
+This guide sets up:
+  ✓ GitHub repository (free code storage + version history)
+  ✓ GitHub Pages (free public hosting — your POS runs online)
+  ✓ Auto-deploy (push code → site updates automatically)
+  ✓ Cloudflare Worker (remote licence control)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 1 — GITHUB REPOSITORY (5 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Create a GitHub account (if you don't have one):
+   https://github.com/signup
+
+2. Create a new repository:
+   • Click the "+" button at the top right → "New repository"
+   • Name it:  mgpos
+   • Set to:   Public  (required for free GitHub Pages)
+   • ✅ Add a README:  NO (we have our own)
+   • Click "Create repository"
+
+3. Upload your files:
+   METHOD A — Drag and drop (easiest, no Git needed):
+   • On the new repository page, click "uploading an existing file"
+   • Drag ALL the files and folders from this ZIP into the browser
+     (drag the entire folder contents, not the zip itself)
+   • Scroll down, write a commit message: "Initial upload"
+   • Click "Commit changes"
+
+   METHOD B — Git command line:
+   • Install Git: https://git-scm.com/downloads
+   • Open a terminal in the mgpos folder and run:
+
+     git init
+     git add .
+     git commit -m "Initial upload — MG POS"
+     git branch -M main
+     git remote add origin https://github.com/YOUR-USERNAME/mgpos.git
+     git push -u origin main
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 2 — ENABLE GITHUB PAGES (2 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. In your repository, click "Settings" (top tab)
+2. Click "Pages" in the left sidebar
+3. Under "Source", select:
+     Source: "GitHub Actions"
+4. The workflow file (.github/workflows/deploy.yml) is already
+   included in this package and will run automatically.
+5. Go back to the "Actions" tab — you'll see the deployment running
+6. After ~1 minute, your POS will be live at:
+     https://YOUR-USERNAME.github.io/mgpos/
+
+   ★ Share this URL with your customer! ★
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 3 — DEPLOY LICENCE WORKER (10 minutes)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The worker is a tiny server that controls which clients are active.
+
+Prerequisites: Node.js installed (https://nodejs.org)
+
+1. Open a terminal in the  worker/  folder
+
+2. Install Wrangler (Cloudflare's CLI tool):
+     npm install -g wrangler
+
+3. Log in to Cloudflare (free account at cloudflare.com):
+     wrangler login
+   (Opens a browser — click "Allow")
+
+4. Deploy the worker:
+     wrangler deploy
+   Copy the URL shown, e.g.:
+     https://mgpos-license.YOUR-NAME.workers.dev
+
+5. Update js/storage.js — find this line and paste your URL:
+     const LICENSE_SERVER = 'https://mgpos-license.YOUR-NAME.workers.dev';
+
+6. Push the change to GitHub:
+     git add js/storage.js
+     git commit -m "Set licence server URL"
+     git push
+   (Site auto-updates in ~1 minute)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 4 — ADDING / MANAGING CUSTOMERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Each customer gets a unique CLIENT_ID in their copy of the app.
+
+1. Open  worker/index.js
+2. Add a new block inside LICENSES:
+
+     shop_khalil: {
+       name:    "Khalil's Grocery",
+       valid:   true,
+       expiry:  '2026-12-31',
+       message: '',
+     },
+
+3. Deploy:  wrangler deploy
+4. For the customer's build, change ONE line in js/storage.js:
+     const CLIENT_ID = 'shop_khalil';
+5. Deliver the build (ZIP or GitHub Pages on a different repo)
+
+To EXTEND:    change "expiry" to a later date → wrangler deploy
+To SUSPEND:   set "valid": false → wrangler deploy
+To RESUME:    set "valid": true + future expiry → wrangler deploy
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PART 5 — UPDATING THE APP IN THE FUTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Whenever you make changes to any file:
+
+  git add .
+  git commit -m "Brief description of what changed"
+  git push
+
+GitHub Actions will automatically rebuild and deploy to
+GitHub Pages within about 60 seconds. No other steps needed.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+QUICK REFERENCE — GITHUB COMMANDS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Save and deploy changes:
+  git add .  &&  git commit -m "update"  &&  git push
+
+Check deployment status:
+  Open GitHub → Actions tab
+
+View live site:
+  https://YOUR-USERNAME.github.io/mgpos/
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+MG-Mobiles — MG POS  ©  All rights reserved
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
